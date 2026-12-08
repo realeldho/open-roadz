@@ -112,3 +112,5 @@ html,body{min-width:320px;min-height:100%;overscroll-behavior:none}
 
 .menu-btn[data-action="open-session"] b{font-size:clamp(17px,1.65vw,22px);letter-spacing:.07em;white-space:nowrap}
 @media(max-width:680px){.menu-btn[data-action="open-session"] b{font-size:clamp(12px,3vw,15px);letter-spacing:.015em}}
+
+.session-player-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.09)}.session-player-row button{border:1px solid rgba(255,110,95,.6);background:rgba(140,40,35,.22);color:#ffd5ce;padding:6px 12px;border-radius:6px;cursor:pointer;font:inherit;font-size:.78rem;letter-spacing:.08em}#game-canvas{touch-action:none}

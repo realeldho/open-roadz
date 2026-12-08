@@ -364,6 +364,7 @@ function createDenseNature(){
 }
 function createVillageDetails(){
 
+const rnd = seeded(58241);
 const dummy = new THREE.Object3D();
 
 const stone=mat(0x8d9289),wood=mat(0x59432e),roof=mat(0x784c34),water=new THREE.MeshStandardMaterial({color:0x427f89,roughness:.3,metalness:.12});

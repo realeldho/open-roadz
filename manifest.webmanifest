@@ -1,0 +1,14 @@
+{
+  "name": "OPEN ROAD — by real_eldho",
+  "short_name": "OPEN ROAD",
+  "description": "A 3D open-world driving game by real_eldho.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#101820",
+  "theme_color": "#101820",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

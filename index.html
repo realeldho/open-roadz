@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="OPEN ROAD — a 3D open-world driving playground by real_eldho.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>OPEN ROAD — by real_eldho</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas" aria-label="3D driving game"></canvas>
+
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">OR</span><div><strong>OPEN ROAD</strong><small>2 KM × 2 KM WORLD</small></div></div>
+      <label class="username-wrap"><span>DRIVER</span><input id="username" maxlength="18" value="Driver" aria-label="Username"></label>
+    </header>
+
+    <div class="creator-credit">MADE BY <strong>real_eldho</strong></div>
+
+    <main id="main-menu" class="screen active" aria-label="Main menu">
+      <div class="hero-copy">
+        <p class="eyebrow">YOUR WORLD. YOUR ROAD.</p>
+        <h1>FIND YOUR<br><em>OWN LINE.</em></h1>
+        <p class="hero-sub">Explore a living countryside world with a busy town, paddy fields, dense jungle, Cloudpeak mountain roads, railway station and racing circuit.</p>
+      </div>
+      <nav class="menu-buttons" aria-label="Main navigation">
+        <button class="menu-btn primary" data-screen="play"><span>01</span><b>PLAY</b><i>Enter the world ↗</i></button>
+        <button class="menu-btn" data-action="open-session"><span>02</span><b>PRIVATE SERVER</b><i>Host or join a friends’ room</i></button>
+        <button class="menu-btn" data-screen="garage"><span>03</span><b>GARAGE</b><i>Choose your machine</i></button>
+        <button class="menu-btn" data-screen="guide"><span>04</span><b>GUIDE</b><i>Controls and world guide</i></button>
+        <button class="menu-btn" data-screen="settings"><span>05</span><b>SETTINGS</b><i>Configure your drive</i></button>
+      </nav>
+      <div class="menu-footer"><span>FREE ROAM • EXPLORATION • RACING</span><span>ALPHA 0.2 — WORLD EXPANSION</span></div>
+    </main>
+
+    <section id="garage-screen" class="screen sub-screen" aria-label="Garage">
+      <div class="section-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>YOUR <em>GARAGE.</em></h2></div><button class="back-btn" data-back>← BACK</button></div>
+      <div class="garage-layout">
+        <div class="car-stage" id="garage-stage">
+          <button class="carousel-arrow previous" id="prev-car" aria-label="Previous car">‹</button>
+          <div class="stage-caption"><span>VEHICLE SHOWCASE</span><span id="car-index">01 / 10</span></div>
+          <div class="stage-hint">AUTO-ROTATING PREVIEW</div>
+          <button class="carousel-arrow next" id="next-car" aria-label="Next car">›</button>
+        </div>
+        <div class="car-info">
+          <p class="eyebrow" id="car-class">SPORTS COUPÉ</p>
+          <h3 id="car-name">Nissan GT-R</h3>
+          <p id="car-description" class="car-description"></p>
+          <div class="stats-list" id="car-stats"></div>
+          <div class="car-meta"><span id="car-drive">AWD</span><span id="car-weight">1,740 KG</span><span id="car-top-speed">315 KM/H</span></div>
+          <button id="choose-car" class="choose-btn">✓ CHOOSE THIS CAR</button>
+          <p id="selected-note" class="selected-note">Currently selected</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings-screen" class="screen sub-screen" aria-label="Settings">
+      <div class="section-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h2>GAME <em>SETTINGS.</em></h2></div><button class="back-btn" data-back>← BACK</button></div>
+      <div class="settings-grid">
+        <article class="settings-card">
+          <p class="eyebrow">DRIVING</p>
+          <label class="setting-row"><span><b>Steering sensitivity</b><small>How quickly the car responds to steering.</small></span><output id="sensitivity-value">65%</output><input id="sensitivity" type="range" min="20" max="100" value="65"></label>
+          <label class="setting-row"><span><b>Steering assist</b><small>Helps stabilise the car at higher speeds.</small></span><input id="steering-assist" type="checkbox" checked></label>
+          <label class="setting-row"><span><b>Automatic transmission</b><small>Automatic forward and reverse shifting for this arcade driving build.</small></span><input id="auto-gear" type="checkbox" checked></label>
+          <label class="setting-row"><span><b>Camera smoothing</b><small>Higher values create a softer chase camera.</small></span><output id="camera-value">70%</output><input id="camera-smoothing" type="range" min="0" max="100" value="70"></label>
+        </article>
+        <article class="settings-card">
+          <p class="eyebrow">KEYBINDS</p>
+          <p class="settings-help">Select a control, then press the key you want to use.</p>
+          <div class="keybind-list" id="keybind-list"></div>
+          <button class="reset-btn" id="reset-keys">RESET DEFAULT KEYS</button>
+        </article>
+        <article class="settings-card wide-card">
+          <p class="eyebrow">DISPLAY & GAMEPLAY</p>
+          <label class="setting-row"><span><b>Speed units</b><small>Choose the unit shown in the driving HUD.</small></span><select id="speed-units"><option value="kmh">KM/H</option><option value="mph">MPH</option></select></label>
+          <label class="setting-row"><span><b>Show minimap</b><small>Display the simplified world map while driving.</small></span><input id="show-minimap" type="checkbox" checked></label>
+          <p class="fine-print">Settings are saved in this browser on this device. Settings are stored on this device. Private Server browser rooms are available in beta; cloud accounts and cloud saves are not included.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="guide-screen" class="screen sub-screen guide-screen" aria-label="Game guide">
+      <div class="section-heading"><div><p class="eyebrow">DRIVER'S HANDBOOK</p><h2>HOW TO <em>PLAY.</em></h2></div><button class="back-btn" data-back>← BACK</button></div>
+      <div class="guide-content">
+        <div class="guide-intro"><p class="eyebrow">WELCOME TO OPEN ROAD</p><h3>One world. Countless roads.</h3><p>Explore a fictional 2 km × 2 km driving world inspired by the countryside of Kerala and small Indian towns. Cruise through Downtown, pass banks, schools, a post office and shops, take village lanes beside paddy fields, open wells, carts, a farm tractor and grazing cattle, climb the winding road to Cloudpeak Mountain, explore dense forest trails, cross the river bridges or visit the railway station and motor circuit.</p></div>
+        <div class="guide-grid">
+          <article class="guide-card"><span class="guide-number">01</span><h4>GETTING STARTED</h4><p>Enter a driver name at the top-left of the main menu. Open Garage to inspect the available cars and select one. Press PLAY to enter free roam. Press Escape to pause. Use PRIVATE SERVER to host a room or join a friend's room with a six-character code.</p></article>
+          <article class="guide-card"><span class="guide-number">02</span><h4>DRIVING CONTROLS</h4><div class="control-table"><div><kbd>W / ↑</kbd><span>Accelerate</span></div><div><kbd>S / ↓</kbd><span>Brake / reverse</span></div><div><kbd>A / ←</kbd><span>Steer left</span></div><div><kbd>D / →</kbd><span>Steer right</span></div><div><kbd>SPACE</kbd><span>Handbrake / drift</span></div><div><kbd>ESC</kbd><span>Pause / resume</span></div></div><p>Controls can be remapped in Settings. Gamepads use the left stick and triggers. Touch players get on-screen steering, brake, gas and handbrake buttons. Android TV users can navigate menus with the remote's D-pad and OK/Enter button.</p></article>
+          <article class="guide-card"><span class="guide-number">03</span><h4>DOWNTOWN & CITY LIFE</h4><p>Explore a growing town district with a bank, district hospital, school, shopping centre, post office, supermarket, police station, fire and rescue station, workshops, warehouses, fuel station, streetlights, bus stops and smaller commercial streets. Buildings, entrances, windows and roadside objects make each district easier to recognize.</p></article>
+          <article class="guide-card"><span class="guide-number">04</span><h4>VILLAGE & FARMLAND</h4><p>Take the rural roads past traditional homes, open stone wells, tiled farm sheds, tea shops, handcarts, a parked tractor and trailer, grazing cattle, coconut palms, irrigation canals and broad paddy plots. The fields and water channels are part of the landscape; softer muddy ground gives less grip than paved roads.</p></article>
+          <article class="guide-card"><span class="guide-number">05</span><h4>CLOUDPEAK MOUNTAIN</h4><p>Find the winding mountain climb in the western highlands. Its looping uphill road uses repeated hairpins, cliffside guardrails, rocky outcrops and a summit viewpoint. Off the tarmac, the hillside is rougher and the car can lose traction. Climb with smooth throttle and steering inputs.</p></article>
+          <article class="guide-card"><span class="guide-number">06</span><h4>FOREST & WILDERNESS</h4><p>The forest district has dense broadleaf trees, conifers, palms, shrubs, rocks and uneven ground. Narrow dirt trails connect the woodland. Leave the road carefully: grass, dirt and rocky ground reduce speed and grip, and sharp steering can create a slide.</p></article>
+          <article class="guide-card"><span class="guide-number">07</span><h4>RIVER, BRIDGES & LANDMARKS</h4><p>Cross the river on detailed road bridges with piers, rails and lamps. The eastern railway district has a station building, platforms, track, signals and a parked local train. The industrial zone and Eldho Motor Circuit offer more places to explore.</p></article>
+          <article class="guide-card"><span class="guide-number">08</span><h4>SURFACE & DRIVING PHYSICS</h4><p><b>Asphalt:</b> best grip and normal speed.<br><b>Dirt / gravel:</b> lower grip and a softer speed limit.<br><b>Grass:</b> reduced acceleration and more slide.<br><b>Mud:</b> low traction and stronger rolling resistance.<br>Hard steering under throttle slightly reduces acceleration. Use SPACE for a handbrake slide, especially on loose surfaces. Sharp steering under power can reduce acceleration. Buildings, trees, rocks, bridge rails and other cars act as approximate collision obstacles.</p></article>
+          <article class="guide-card"><span class="guide-number">09</span><h4>GARAGE & VEHICLE STATS</h4><p>Use the arrows to browse the collection. Top speed is the approximate speed ceiling; acceleration affects how quickly the car builds speed; handling influences steering response; braking affects deceleration; grip influences cornering stability. Your selection is used when you next enter the world.</p></article>
+          <article class="guide-card"><span class="guide-number">10</span><h4>SETTINGS & PERFORMANCE</h4><p>Adjust steering sensitivity and camera smoothing, toggle steering assist and automatic transmission, change speed units, show or hide the minimap, and remap keys. World detail and performance vary with the GPU, browser and device resolution.</p></article>
+          <article class="guide-card multiplayer-guide-card"><span class="guide-number">11</span><h4>PUBLIC SERVER</h4><p>The intended PUBLIC SERVER experience will let players click PLAY and connect to the official OPEN ROAD world. Players will not need to host a room or keep a personal computer running for other drivers.</p><p class="guide-status">STATUS: OFFICIAL DEDICATED PUBLIC SERVER — PLANNED. PLAY IN THIS BUILD OPENS FREE ROAM.</p></article>
+          <article class="guide-card multiplayer-guide-card"><span class="guide-number">12</span><h4>PRIVATE SERVER</h4><p>Use PRIVATE SERVER to play with friends. In the current browser multiplayer beta, the host's browser creates the room and keeps it running. The host shares a six-character code; friends enter that code to connect.</p><p><b>Host:</b> Open PRIVATE SERVER, choose HOST PRIVATE SERVER, set the player limit, create the room and share the code. Keep the game tab open while friends play.</p><p><b>Join:</b> Open PRIVATE SERVER, enter the host's six-character code and choose JOIN PRIVATE SERVER.</p><p><b>Important:</b> Current rooms use peer-to-peer WebRTC connections and work best when networks allow direct connections. A TURN relay or dedicated server may be required on restrictive networks. A standalone private-server application is a future upgrade, not part of this browser build.</p><p class="guide-status">STATUS: BROWSER HOST / JOIN — AVAILABLE AS A BETA. STANDALONE SERVER APP — PLANNED.</p></article>
+        </div>
+        <div class="guide-note"><strong>ALPHA 0.2 DEVELOPMENT NOTE</strong><p>This is an evolving browser game. The map now includes denser procedural vegetation, detailed landmarks, paddy-field props, a winding mountain route, additional bridges, a railway district, surface-dependent driving and approximate obstacle collisions. The vehicle model and physics remain an arcade-style simulation; collisions and player synchronization are best-effort peer-to-peer, not yet a fully authoritative simulation.</p></div>
+      </div>
+    </section>
+
+    <section id="pause-screen" class="screen pause-screen" aria-label="Paused">
+      <div class="pause-card"><p class="eyebrow">TAKE A BREATHER</p><h2>GAME <em>PAUSED.</em></h2><button id="resume-game" class="choose-btn">RESUME DRIVING</button><button id="pause-session" class="back-btn">PRIVATE SERVER</button><button id="pause-menu" class="back-btn">RETURN TO MAIN MENU</button></div>
+    </section>
+
+    <div id="drive-hud" class="drive-hud" aria-live="polite">
+      <div class="hud-top"><span id="location-name">OPEN ROAD</span><span id="drive-user">DRIVER</span><button id="hud-session" class="hud-session" type="button">SESSION</button></div>
+      <div class="hud-speed"><strong id="speed-number">0</strong><span id="speed-unit">KM/H</span><small id="gear-number">AUTO · 1</small></div>
+      <div class="hud-bottom"><span>W A S D <b>DRIVE</b></span><span>SPACE <b>HANDBRAKE</b></span><span>ESC <b>PAUSE</b></span></div>
+      <canvas id="minimap" width="180" height="180" aria-label="World minimap"></canvas>
+    </div>
+    <div id="touch-controls" class="touch-controls" aria-label="Touch driving controls">
+      <div class="touch-steering"><button type="button" data-touch="left" aria-label="Steer left">◀</button><button type="button" data-touch="right" aria-label="Steer right">▶</button></div>
+      <div class="touch-pedals"><button type="button" data-touch="brake" aria-label="Brake and reverse">BRAKE</button><button type="button" data-touch="accelerate" aria-label="Accelerate">GAS</button><button type="button" data-touch="handbrake" aria-label="Handbrake">HB</button></div>
+    </div>
+
+    <div id="session-overlay" class="overlay" aria-hidden="true">
+      <section class="session-card" role="dialog" aria-modal="true" aria-labelledby="session-title">
+        <div class="session-heading"><div><p class="eyebrow">ONLINE PLAY</p><h2 id="session-title">PRIVATE <em>SERVER.</em></h2></div><button id="close-session" class="back-btn" type="button">CLOSE ✕</button></div>
+        <p id="session-status" class="session-status" aria-live="polite">Host a private room on this computer or enter a friend’s six-character code.</p>
+        <div id="session-setup" class="session-setup">
+          <article class="session-option"><h3>HOST PRIVATE SERVER</h3><p>This computer hosts the room through your browser. Keep this game tab open while friends connect.</p><label>PLAYER LIMIT<select id="host-player-limit"><option value="2">2 PLAYERS</option><option value="3">3 PLAYERS</option><option value="4" selected>4 PLAYERS</option></select></label><button id="host-session" class="choose-btn" type="button">HOST SERVER</button></article>
+          <article class="session-option"><h3>JOIN PRIVATE SERVER</h3><p>Enter the six-character code shared by the host.</p><label>SESSION CODE<input id="join-code" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="ABC123"></label><button id="join-session" class="join-btn" type="button">JOIN SERVER</button></article>
+        </div>
+        <div id="session-active" class="session-active" hidden>
+          <div class="room-code-wrap"><span>YOUR SESSION CODE</span><strong id="room-code-display">------</strong><button id="copy-room-code" type="button">COPY CODE</button></div>
+          <div class="session-controls"><label><input id="allow-joins" type="checkbox" checked> Allow new players to join</label><label>PLAYER LIMIT<select id="active-player-limit"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option></select></label></div>
+          <div id="session-player-list" class="session-player-list">Waiting for players…</div>
+          <button id="leave-session" class="back-btn leave-session" type="button">END / LEAVE SESSION</button>
+        </div>
+        <p class="session-footnote">Private Server beta: the host’s browser runs the room and shares player states using peer-to-peer WebRTC. Some networks may require a TURN relay. Do not close the host’s tab during play. The separate standalone server application is planned.</p>
+      </section>
+    </div>
+    <div id="loading-message" class="loading-message">BUILDING YOUR WORLD…</div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

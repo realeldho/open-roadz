@@ -74,10 +74,13 @@ const vehicleData = [
   {name:'Subaru WRX STI',type:'RALLY SEDAN',color:0x3159a2,top:255,accel:76,handling:82,braking:79,grip:91,drive:'AWD',weight:'1,545 KG',desc:'A rally-inspired all-wheel-drive sedan that feels at home on mixed surfaces.',shape:'sedan'},
   {name:'Mazda MX-5',type:'LIGHTWEIGHT ROADSTER',color:0xc94b32,top:215,accel:64,handling:93,braking:82,grip:79,drive:'RWD',weight:'1,060 KG',desc:'A lightweight roadster built around agility, balance and rewarding low-speed corners.',shape:'roadster'}
 ];
-const defaultBindings = {accelerate:'W',brake:'S',left:'A',right:'D',handbrake:'SPACE'};
+const defaultBindings = {accelerate:'W',brake:'S',left:'A',right:'D',handbrake:'SPACE',cameraLock:'CTRL'};
 let bindings = {...defaultBindings};
 let settings = {sensitivity:65,camera:70,assist:true,auto:true,units:'kmh',minimap:true};
 let waitingForBinding = null;
+// Third-person free-look camera state.
+let cameraYaw=0,cameraPitch=-0.16,cameraRightMouseHeld=false,cameraPointerActive=false,cameraLastPointerX=0,cameraLastPointerY=0,cameraLocked=false;
+const CAMERA_PITCH_MIN=-0.95,CAMERA_PITCH_MAX=0.52,CAMERA_MOUSE_SENSITIVITY=0.0042;
 
 function mat(color, roughness=.8, metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness});}
 function box(parent, w,h,d, material, x,y,z, cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m;}
@@ -467,9 +470,9 @@ function rebuildShowcase(){
 }
 
 function getKeyName(code){if(code==='SPACE')return 'Space';if(code==='ArrowLeft')return '←';if(code==='ArrowRight')return '→';if(code==='ArrowUp')return '↑';if(code==='ArrowDown')return '↓';if(code.startsWith('Key'))return code.slice(3);if(code.startsWith('Digit'))return code.slice(5);return code;}
-function buildKeybinds(){const root=$('keybind-list');root.innerHTML='';for(const [action,key] of Object.entries(bindings)){const row=document.createElement('div');row.className='keybind-row';const label=document.createElement('span');label.textContent=({accelerate:'Accelerate',brake:'Brake / reverse',left:'Steer left',right:'Steer right',handbrake:'Handbrake'})[action];const button=document.createElement('button');button.textContent=getKeyName(key);button.addEventListener('click',()=>{waitingForBinding=action;button.classList.add('listening');button.textContent='PRESS KEY';});row.append(label,button);root.append(row);}}
+function buildKeybinds(){const root=$('keybind-list');root.innerHTML='';for(const [action,key] of Object.entries(bindings)){const row=document.createElement('div');row.className='keybind-row';const label=document.createElement('span');label.textContent=({accelerate:'Accelerate',brake:'Brake / reverse',left:'Steer left',right:'Steer right',handbrake:'Handbrake',cameraLock:'Toggle free-look camera'})[action];const button=document.createElement('button');button.textContent=getKeyName(key);button.addEventListener('click',()=>{waitingForBinding=action;button.classList.add('listening');button.textContent='PRESS KEY';});row.append(label,button);root.append(row);}}
 function showScreen(id){currentScreen=id;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));const el=$(id);if(el)el.classList.add('active');$('drive-hud').classList.remove('visible');updateTouchControls();if(id==='main-menu'){currentView='menu';isDriving=false;isPaused=false;}else if(id==='garage-screen'){currentView='garage';browseCarIndex=chosenCarIndex;rebuildShowcase();}else if(id==='settings-screen'){currentView='menu';}else if(id==='guide-screen'){currentView='menu';}else if(id==='pause-screen'){currentView='game';}}
-function startGame(){if(!worldReady)return;showScreen('');document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));currentScreen='game';currentView='game';isDriving=true;isPaused=false;$('drive-hud').classList.add('visible');updateTouchControls();$('drive-user').textContent=$('username').value.trim()||'DRIVER';if(playerCar)gameScene.remove(playerCar);playerCar=makeCar(vehicleData[chosenCarIndex]);playerCar.position.set(160,terrainHeightAt(160,260),260);heading=0;speed=0;lateralSpeed=0;gameScene.add(playerCar);cameraTarget.set(0,6,276);cameraLook.set(0,1,250);}
+function startGame(){if(!worldReady)return;showScreen('');document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));currentScreen='game';currentView='game';isDriving=true;isPaused=false;$('drive-hud').classList.add('visible');updateTouchControls();$('drive-user').textContent=$('username').value.trim()||'DRIVER';if(playerCar)gameScene.remove(playerCar);playerCar=makeCar(vehicleData[chosenCarIndex]);playerCar.position.set(160,terrainHeightAt(160,260),260);heading=0;speed=0;lateralSpeed=0;gameScene.add(playerCar);cameraYaw=0;cameraPitch=-0.16;cameraRightMouseHeld=false;cameraPointerActive=false;cameraLocked=false;cameraTarget.set(0,6,276);cameraLook.set(0,1,250);}
 function pauseGame(){if(!isDriving)return;isPaused=true;showScreen('pause-screen');}
 function resumeGame(){isPaused=false;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));currentScreen='game';currentView='game';$('drive-hud').classList.add('visible');updateTouchControls();}
 function toMenu(){isDriving=false;isPaused=false;speed=0;showScreen('main-menu');}
@@ -497,10 +500,34 @@ function setupEvents(){
   window.addEventListener('keydown',e=>{
     if(waitingForBinding){e.preventDefault();const key=e.code==='Space'?'SPACE':e.code;if(!['Escape','Tab'].includes(e.code)){bindings[waitingForBinding]=key;waitingForBinding=null;buildKeybinds();saveSettings();}return;}
     if(e.code==='Escape'){if($('session-overlay').classList.contains('visible'))closeSessionPanel();else if(isDriving&&!isPaused)pauseGame();else if(isPaused)resumeGame();return;}
+    const cameraToggle=bindings.cameraLock||'CTRL';
+    const togglePressed=(cameraToggle==='CTRL'&&(e.code==='ControlLeft'||e.code==='ControlRight'))||e.code===cameraToggle;
+    if(togglePressed&&!e.repeat&&isDriving&&!isPaused){cameraLocked=!cameraLocked;if(cameraLocked)cameraRightMouseHeld=false;cameraPointerActive=false;return;}
     handleMenuDpad(e);
-    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)&&isDriving)e.preventDefault();keysDown.add(e.code);
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)&&isDriving)e.preventDefault();
+    keysDown.add(e.code);
   });
-  window.addEventListener('keyup',e=>keysDown.delete(e.code));window.addEventListener('blur',()=>{keysDown.clear();touchActions.clear();});
+  window.addEventListener('keyup',e=>keysDown.delete(e.code));
+  window.addEventListener('blur',()=>{keysDown.clear();touchActions.clear();cameraRightMouseHeld=false;cameraPointerActive=false;});
+  renderer.domElement.addEventListener('contextmenu',e=>{if(isDriving)e.preventDefault();});
+  renderer.domElement.addEventListener('pointerdown',e=>{
+    if(e.button!==2||!isDriving||isPaused)return;
+    e.preventDefault();cameraRightMouseHeld=true;cameraPointerActive=true;
+    cameraLastPointerX=e.clientX;cameraLastPointerY=e.clientY;
+    renderer.domElement.setPointerCapture?.(e.pointerId);
+  });
+  renderer.domElement.addEventListener('pointermove',e=>{
+    if(!isDriving||isPaused||(!cameraLocked&&!cameraRightMouseHeld))return;
+    if(!cameraPointerActive){cameraPointerActive=true;cameraLastPointerX=e.clientX;cameraLastPointerY=e.clientY;return;}
+    const dx=e.clientX-cameraLastPointerX,dy=e.clientY-cameraLastPointerY;
+    cameraLastPointerX=e.clientX;cameraLastPointerY=e.clientY;
+    cameraYaw-=dx*CAMERA_MOUSE_SENSITIVITY;
+    cameraPitch=THREE.MathUtils.clamp(cameraPitch-dy*CAMERA_MOUSE_SENSITIVITY,CAMERA_PITCH_MIN,CAMERA_PITCH_MAX);
+  });
+  const stopCameraPointer=()=>{cameraRightMouseHeld=false;cameraPointerActive=false;};
+  renderer.domElement.addEventListener('pointerup',e=>{if(e.button===2)stopCameraPointer();});
+  renderer.domElement.addEventListener('pointercancel',stopCameraPointer);
+  renderer.domElement.addEventListener('lostpointercapture',stopCameraPointer);
   document.querySelectorAll('[data-touch]').forEach(btn=>{
     const action=btn.dataset.touch;btn.addEventListener('pointerdown',e=>{e.preventDefault();touchActions.add(action);btn.classList.add('pressed');btn.setPointerCapture?.(e.pointerId);});
     const release=e=>{e.preventDefault?.();touchActions.delete(action);btn.classList.remove('pressed');};
@@ -647,8 +674,16 @@ function updateDriving(dt){
   playerCar.position.y=terrainHeightAt(playerCar.position.x,playerCar.position.z);
   playerCar.rotation.y=heading;playerCar.rotation.z=THREE.MathUtils.damp(playerCar.rotation.z,-steerInput*speedRatio*.045-lateralSpeed*.004,5,dt);
   playerCar.userData.wheels.forEach(w=>{w.rotation.x+=(speed+lateralSpeed*.2)*dt*1.8;w.rotation.y=steerInput*.12;});
-  const behind=new THREE.Vector3(-Math.sin(heading)*13,7.2,-Math.cos(heading)*13),desired=playerCar.position.clone().add(behind);desired.y+=Math.min(4,Math.abs(speed)*.025);
-  const lerp=1-(1-settings.camera/100)*.85;gameCamera.position.lerp(desired,Math.min(1,dt*(2+lerp*8)));gameCamera.lookAt(playerCar.position.clone().add(new THREE.Vector3(0,1.1,0)));
+  const followYaw=heading+cameraYaw;
+  const horizontal=Math.cos(cameraPitch)*13;
+  const desired=playerCar.position.clone().add(new THREE.Vector3(-Math.sin(followYaw)*horizontal,7.2-Math.sin(cameraPitch)*13,-Math.cos(followYaw)*horizontal));
+  desired.y+=Math.min(4,Math.abs(speed)*.025);
+  const lookDirection=new THREE.Vector3(Math.sin(followYaw)*Math.cos(cameraPitch),Math.sin(cameraPitch),Math.cos(followYaw)*Math.cos(cameraPitch));
+  const targetLook=playerCar.position.clone().add(new THREE.Vector3(0,1.15,0)).add(lookDirection.multiplyScalar(4));
+  const lerp=1-(1-settings.camera/100)*.85;
+  gameCamera.position.lerp(desired,Math.min(1,dt*(2+lerp*8)));
+  cameraLook.lerp(targetLook,Math.min(1,dt*8));
+  gameCamera.lookAt(cameraLook);
   const kmh=Math.hypot(speed,lateralSpeed)*3.6,value=settings.units==='kmh'?kmh:kmh*.621371;$('speed-number').textContent=Math.round(value);$('speed-unit').textContent=settings.units.toUpperCase();$('gear-number').textContent=speed<-.5?'REVERSE':speed<1?'AUTO · N':'AUTO · '+(kmh>150?'5':kmh>95?'4':kmh>45?'3':kmh>15?'2':'1');
   const x=playerCar.position.x,z=playerCar.position.z;
   lastLocation=Math.hypot(x-mountainSpec.x,z-mountainSpec.z)<mountainSpec.radius+35?'CLOUDPEAK MOUNTAIN':x>760&&z>20&&z<600?'GREENFIELD RAILWAY':x>330&&z< -130?'DOWNTOWN':x<-300&&z>240?'GREENFIELD VILLAGE':x<-300&&z< -250?'PINE RIDGE TRAILS':x>300&&z>350?'ELDHO MOTOR CIRCUIT':Math.abs(z)<75?'RIVER CROSSING':'OPEN HIGHWAY';

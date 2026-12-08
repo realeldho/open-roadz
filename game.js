@@ -363,7 +363,10 @@ function createDenseNature(){
   shrubMeshes.forEach((m,i)=>{m.count=Math.ceil(Math.max(0,n-i)/shrubMeshes.length);m.instanceMatrix.needsUpdate=true;m.castShadow=false;gameScene.add(m);});
 }
 function createVillageDetails(){
-  const stone=mat(0x8d9289),wood=mat(0x59432e),roof=mat(0x784c34),water=new THREE.MeshStandardMaterial({color:0x427f89,roughness:.3,metalness:.12});
+
+const dummy = new THREE.Object3D();
+
+const stone=mat(0x8d9289),wood=mat(0x59432e),roof=mat(0x784c34),water=new THREE.MeshStandardMaterial({color:0x427f89,roughness:.3,metalness:.12});
   // Four traditional open wells with stone rims, water, timber posts and tiled shades.
   for(const [x,z] of [[-790,420],[-590,625],[-430,405],[-835,810]]){const rim=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.5,1.05,16,1,true),stone);rim.position.set(x,.85,z);rim.castShadow=true;gameScene.add(rim);const pool=new THREE.Mesh(new THREE.CircleGeometry(1.95,16),water);pool.rotation.x=-Math.PI/2;pool.position.set(x,.5,z);gameScene.add(pool);for(const side of [-1,1])box(gameScene,.22,3.4,.22,wood,x+side*2.0,2.4,z,false);box(gameScene,5,.22,3.6,wood,x,4.2,z,false);const cap=new THREE.Mesh(new THREE.ConeGeometry(3.1,1.35,4),roof);cap.position.set(x,4.95,z);cap.rotation.y=Math.PI/4;gameScene.add(cap);addCircleCollider(x,z,2.65);}
   // Hand carts / bullock-cart style wooden carts.

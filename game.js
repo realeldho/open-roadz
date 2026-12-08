@@ -522,7 +522,9 @@ function setupEvents(){
   document.addEventListener('pointerlockchange',()=>{pointerLockActive=document.pointerLockElement===renderer.domElement;cameraLocked=pointerLockActive;cameraPointerActive=false;});
   renderer.domElement.addEventListener('contextmenu',e=>{if(isDriving)e.preventDefault();});
   renderer.domElement.addEventListener('pointerdown',e=>{
-    if(e.button!==2||!isDriving||isPaused)return;
+    if(!isDriving||isPaused)return;
+    if(e.pointerType==='touch'){cameraRightMouseHeld=true;cameraPointerActive=true;cameraLastPointerX=e.clientX;cameraLastPointerY=e.clientY;return;}
+    if(e.button!==2)return;
     e.preventDefault();cameraRightMouseHeld=true;cameraPointerActive=true;
     cameraLastPointerX=e.clientX;cameraLastPointerY=e.clientY;
     renderer.domElement.setPointerCapture?.(e.pointerId);

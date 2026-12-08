@@ -12,7 +12,8 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 
-const clock = new THREE.Clock();
+const clock = new THREE.Timer();
+clock.connect(document);
 const menuScene = new THREE.Scene();
 menuScene.background = new THREE.Color(0x111b20);
 menuScene.fog = new THREE.Fog(0x111b20, 35, 180);
@@ -657,7 +658,7 @@ function updateMinimap(x,z){const c=$('minimap');if(!settings.minimap||!c)return
 
 function onResize(){const w=window.innerWidth,h=window.innerHeight;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<820?1.15:1.4));renderer.setSize(w,h);for(const c of [menuCamera,gameCamera]){c.aspect=w/h;c.updateProjectionMatrix();}const stage=$('garage-stage');if(stage){const r=stage.getBoundingClientRect();if(r.width>0&&r.height>0){garageCamera.aspect=r.width/r.height;garageCamera.updateProjectionMatrix();}}updateTouchControls();}
 function renderGarage(){const rect=$('garage-stage').getBoundingClientRect();const dpr=renderer.getPixelRatio();const x=Math.max(0,Math.floor(rect.left*dpr)),y=Math.max(0,Math.floor((window.innerHeight-rect.bottom)*dpr)),w=Math.max(1,Math.floor(rect.width*dpr)),h=Math.max(1,Math.floor(rect.height*dpr));garageCamera.aspect=rect.width/Math.max(1,rect.height);garageCamera.updateProjectionMatrix();renderer.clear();renderer.setScissorTest(true);renderer.setViewport(x,y,w,h);renderer.setScissor(x,y,w,h);renderer.render(garageScene,garageCamera);renderer.setScissorTest(false);renderer.setViewport(0,0,window.innerWidth*dpr,window.innerHeight*dpr);}
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;updateDriving(dt);
+function animate(timestamp){requestAnimationFrame(animate);clock.update(timestamp);const dt=Math.min(clock.getDelta(),.05),t=clock.getElapsed();updateDriving(dt);
   if(currentView==='menu'){
     const hero=menuScene.userData.heroCar,second=menuScene.userData.secondCar;if(hero){hero.position.z=24+Math.sin(t*.35)*10;hero.rotation.y=-.35+Math.sin(t*.23)*.08;}if(second){second.position.x=-7+Math.sin(t*.4)*2;second.rotation.y=.2+Math.sin(t*.3)*.1;}
     menuCamera.position.x=10+Math.sin(t*.13)*2;menuCamera.position.y=7+Math.sin(t*.2)*.5;menuCamera.lookAt(0,1,0);renderer.render(menuScene,menuCamera);

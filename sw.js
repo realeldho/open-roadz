@@ -1,4 +1,4 @@
-const CACHE_NAME = 'open-road-alpha-0-3-1';
+const CACHE_NAME = 'open-road-alpha-0-3-2';
 const APP_FILES = ['./', './index.html', './style.css', './game.js', './manifest.webmanifest', './icon.svg'];
 const CDN_FILES = [
   'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js',

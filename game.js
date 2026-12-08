@@ -496,7 +496,7 @@ function setupEvents(){
   document.querySelectorAll('[data-action="open-session"]').forEach(btn=>btn.addEventListener('click',openSessionPanel));
   $('prev-car').addEventListener('click',()=>{browseCarIndex=(browseCarIndex-1+vehicleData.length)%vehicleData.length;rebuildShowcase();});$('next-car').addEventListener('click',()=>{browseCarIndex=(browseCarIndex+1)%vehicleData.length;rebuildShowcase();});
   $('choose-car').addEventListener('click',()=>{chosenCarIndex=browseCarIndex;saveSettings();rebuildShowcase();});
-  $('resume-game').addEventListener('click',resumeGame);$('pause-menu').addEventListener('click',toMenu);$('pause-session').addEventListener('click',openSessionPanel);$('hud-session').addEventListener('click',openSessionPanel);
+  $('resume-game').addEventListener('click',resumeGame);$('pause-settings').addEventListener('click',()=>showScreen('settings-screen'));$('pause-menu').addEventListener('click',toMenu);$('pause-session').addEventListener('click',openSessionPanel);$('hud-session').addEventListener('click',openSessionPanel);
   $('close-session').addEventListener('click',closeSessionPanel);$('session-overlay').addEventListener('click',e=>{if(e.target===$('session-overlay'))closeSessionPanel();});
   $('host-session').addEventListener('click',hostSession);$('join-session').addEventListener('click',joinSession);
   $('join-code').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,'').slice(0,6);});
